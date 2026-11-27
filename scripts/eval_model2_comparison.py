@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Controlled base vs Sublayer AI Model 2 evaluation (held-out frozen test).
+"""Controlled base vs Orchestrator-4B evaluation (held-out frozen test).
 
 Re-runs both models under identical prompts and generation settings, grades
 task-specific metrics, performs a lightweight data-integrity audit, executes
@@ -578,16 +578,16 @@ def render_report(payload: dict[str, Any]) -> str:
 
     lines: list[str] = []
     lines += [
-        "# Sublayer AI Model 2 — Controlled Evaluation Report",
+        "# Orchestrator-4B — Controlled Evaluation Report",
         "",
         f"_Generated: {now}_",
         "",
         "## 1. Abstract and research objective",
         "",
-        "This report evaluates whether LoRA fine-tuning for **Sublayer AI Model 2** "
+        "This report evaluates whether LoRA fine-tuning for **Orchestrator-4B** "
         "(multi-step tool-use / refusal planning on Qwen3.5-4B) produced measurable "
         "improvements over the untouched base model on a held-out, tool-name-disjoint "
-        "frozen test set. Model 1 (JSON extraction specialist) is out of scope; its "
+        "frozen test set. The specialist JSON-extraction experiment is out of scope; its "
         "scores are not compared here.",
         "",
         "Primary endpoint: `strict_task_pass` (parse + schema + exact tool sequence + "
@@ -636,7 +636,7 @@ def render_report(payload: dict[str, Any]) -> str:
         "- Failed, malformed, and incomplete outputs are retained and categorized; no silent drops.",
         "",
         f"- **Base preds**: `{base['preds_path']}`",
-        f"- **Model 2 preds**: `{m2['preds_path']}`",
+        f"- **Orchestrator-4B preds**: `{m2['preds_path']}`",
         f"- **Machine-readable results**: `outputs/eval_model2/comparison_results.json`",
         "",
         "## 5. Dataset composition and sample sizes",
@@ -673,7 +673,7 @@ def render_report(payload: dict[str, Any]) -> str:
         "",
         "### Overall",
         "",
-        "| Metric | Base | Model 2 | Δ |",
+        "| Metric | Base | Orchestrator-4B | Δ |",
         "| --- | ---: | ---: | ---: |",
     ]
     for name, row in cmp["per_metric"].items():
@@ -689,14 +689,14 @@ def render_report(payload: dict[str, Any]) -> str:
         "",
         f"- Base `strict_task_pass` Wilson 95% CI: "
         f"[{fmt_pct(b_ci['low'])}, {fmt_pct(b_ci['high'])}] (k={b_ci['k']}/n={b_ci['n']})",
-        f"- Model 2 `strict_task_pass` Wilson 95% CI: "
+        f"- Orchestrator-4B `strict_task_pass` Wilson 95% CI: "
         f"[{fmt_pct(m_ci['low'])}, {fmt_pct(m_ci['high'])}] (k={m_ci['k']}/n={m_ci['n']})",
         "- Unpaired Wilson intervals may overlap; the primary evidence is the **paired** design "
         "(same examples), not independent CI separation.",
         "",
         "### Slice `strict_task_pass`",
         "",
-        "| Slice | n | Base | Model 2 | Δ |",
+        "| Slice | n | Base | Orchestrator-4B | Δ |",
         "| --- | ---: | ---: | ---: | ---: |",
     ]
     for tag, row in cmp["slices_strict_task_pass"].items():
@@ -711,17 +711,17 @@ def render_report(payload: dict[str, Any]) -> str:
         "",
         "### Paired flips (same examples)",
         "",
-        f"- Base fail → Model 2 pass: **{flips['n_improved']}**",
-        f"- Base pass → Model 2 fail: **{flips['n_regressed']}**",
+        f"- Base fail → Orchestrator-4B pass: **{flips['n_improved']}**",
+        f"- Base pass → Orchestrator-4B fail: **{flips['n_regressed']}**",
         f"- Both fail: **{flips['n_both_fail']}**",
         f"- Net strict gain: **{flips['net_strict_gain']}** examples",
         "",
         "## 8. Error analysis",
         "",
         f"- Base failure categories: `{cmp['error_analysis']['base_failure_counts']}`",
-        f"- Model 2 failure categories: `{cmp['error_analysis']['model2_failure_counts']}`",
+        f"- Orchestrator-4B failure categories: `{cmp['error_analysis']['model2_failure_counts']}`",
         "",
-        "### Representative improvements (base fail → Model 2 pass)",
+        "### Representative improvements (base fail → Orchestrator-4B pass)",
         "",
     ]
     if not cmp["error_analysis"]["improved_examples"]:
@@ -730,12 +730,12 @@ def render_report(payload: dict[str, Any]) -> str:
         lines.append(
             f"- `{ex['id']}` ({ex.get('slice_tags')}): base failure `{ex.get('base_failure')}`"
         )
-    lines += ["", "### Representative regressions (base pass → Model 2 fail)", ""]
+    lines += ["", "### Representative regressions (base pass → Orchestrator-4B fail)", ""]
     if not cmp["error_analysis"]["regressed_examples"]:
         lines.append("_None._")
     for ex in cmp["error_analysis"]["regressed_examples"][:5]:
         lines.append(
-            f"- `{ex['id']}` ({ex.get('slice_tags')}): Model 2 failure `{ex.get('model2_failure')}`"
+            f"- `{ex['id']}` ({ex.get('slice_tags')}): Orchestrator-4B failure `{ex.get('model2_failure')}`"
         )
     lines += ["", "### Persistent failures (both fail)", ""]
     if not cmp["error_analysis"]["persistent_failure_examples"]:
@@ -743,7 +743,7 @@ def render_report(payload: dict[str, Any]) -> str:
     for ex in cmp["error_analysis"]["persistent_failure_examples"][:5]:
         lines.append(
             f"- `{ex['id']}` ({ex.get('slice_tags')}): base `{ex.get('base_failure')}`, "
-            f"Model 2 `{ex.get('model2_failure')}`"
+            f"Orchestrator-4B `{ex.get('model2_failure')}`"
         )
 
     lines += [
@@ -751,7 +751,7 @@ def render_report(payload: dict[str, Any]) -> str:
         "## 9. Limitations",
         "",
         "- Training budget for the evaluated adapter is only **20 optimizer steps** (smoke); "
-        "results do not represent a fully converged Model 2.",
+        "results do not represent a fully converged Orchestrator-4B.",
         "- No live tool backends: `successful_tool_execution` is schema-contract execution only.",
         "- Exact target-string overlaps exist for generic refusal templates; queries and tool "
         "names remain disjoint, but refusal wording may still be partially memorized.",
@@ -902,7 +902,7 @@ def main() -> None:
     parser.add_argument(
         "--merged_model_dir",
         default=None,
-        help="If set, evaluate Model 2 from merged weights instead of base+LoRA.",
+        help="If set, evaluate Orchestrator-4B from merged weights instead of base+LoRA.",
     )
     args = parser.parse_args()
 

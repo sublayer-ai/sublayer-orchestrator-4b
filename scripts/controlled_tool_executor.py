@@ -1,4 +1,4 @@
-"""Controlled schema-only tool executor for Model 2 evaluations.
+"""Controlled schema-only tool executor for Orchestrator-4B evaluations.
 
 xLAM tool definitions do not ship live API backends in this repository.
 This executor therefore validates and "executes" tool calls against the

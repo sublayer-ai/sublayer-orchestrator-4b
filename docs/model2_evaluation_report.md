@@ -1,10 +1,10 @@
-# Sublayer AI Model 2 — Controlled Evaluation Report
+# Orchestrator-4B — Controlled Evaluation Report
 
 _Generated: 2026-11-27 20:55:30 UTC_
 
 ## 1. Abstract and research objective
 
-This report evaluates whether LoRA fine-tuning for **Sublayer AI Model 2** (multi-step tool-use / refusal planning on Qwen3.5-4B) produced measurable improvements over the untouched base model on a held-out, tool-name-disjoint frozen test set. Model 1 (JSON extraction specialist) is out of scope; its scores are not compared here.
+This report evaluates whether LoRA fine-tuning for **Orchestrator-4B** (multi-step tool-use / refusal planning on Qwen3.5-4B) produced measurable improvements over the untouched base model on a held-out, tool-name-disjoint frozen test set. The specialist JSON-extraction experiment is out of scope; its scores are not compared here.
 
 Primary endpoint: `strict_task_pass` (parse + schema + exact tool sequence + exact arguments, or correct refusal). Secondary endpoints cover tool selection, argument correctness, controlled schema execution, multi-step completion, and refusal/error detection.
 
@@ -38,7 +38,7 @@ Primary endpoint: `strict_task_pass` (parse + schema + exact tool sequence + exa
 - Failed, malformed, and incomplete outputs are retained and categorized; no silent drops.
 
 - **Base preds**: `outputs/eval_model2/base_preds.jsonl`
-- **Model 2 preds**: `outputs/eval_model2/model2_preds.jsonl`
+- **Orchestrator-4B preds**: `outputs/eval_model2/model2_preds.jsonl`
 - **Machine-readable results**: `outputs/eval_model2/comparison_results.json`
 
 ## 5. Dataset composition and sample sizes
@@ -72,7 +72,7 @@ Primary endpoint: `strict_task_pass` (parse + schema + exact tool sequence + exa
 
 ### Overall
 
-| Metric | Base | Model 2 | Δ |
+| Metric | Base | Orchestrator-4B | Δ |
 | --- | ---: | ---: | ---: |
 | parse_valid | 97.8% | 100.0% | +2.2 pp |
 | schema_valid | 97.8% | 100.0% | +2.2 pp |
@@ -88,12 +88,12 @@ Primary endpoint: `strict_task_pass` (parse + schema + exact tool sequence + exa
 | final_answer_correctness | 82.2% | 89.4% | +7.2 pp |
 
 - Base `strict_task_pass` Wilson 95% CI: [76.0%, 87.1%] (k=148/n=180)
-- Model 2 `strict_task_pass` Wilson 95% CI: [84.1%, 93.1%] (k=161/n=180)
+- Orchestrator-4B `strict_task_pass` Wilson 95% CI: [84.1%, 93.1%] (k=161/n=180)
 - Unpaired Wilson intervals may overlap; the primary evidence is the **paired** design (same examples), not independent CI separation.
 
 ### Slice `strict_task_pass`
 
-| Slice | n | Base | Model 2 | Δ |
+| Slice | n | Base | Orchestrator-4B | Δ |
 | --- | ---: | ---: | ---: | ---: |
 | single_step | 70 | 91.4% | 92.9% | +1.4 pp |
 | multi_step | 70 | 75.7% | 87.1% | +11.4 pp |
@@ -102,17 +102,17 @@ Primary endpoint: `strict_task_pass` (parse + schema + exact tool sequence + exa
 
 ### Paired flips (same examples)
 
-- Base fail → Model 2 pass: **18**
-- Base pass → Model 2 fail: **5**
+- Base fail → Orchestrator-4B pass: **18**
+- Base pass → Orchestrator-4B fail: **5**
 - Both fail: **14**
 - Net strict gain: **13** examples
 
 ## 8. Error analysis
 
 - Base failure categories: `{'wrong_arguments': 12, 'wrong_tool_or_order': 7, 'parse_failure': 4, 'false_tool_call_on_refusal': 9}`
-- Model 2 failure categories: `{'wrong_arguments': 13, 'wrong_tool_or_order': 1, 'false_tool_call_on_refusal': 5}`
+- Orchestrator-4B failure categories: `{'wrong_arguments': 13, 'wrong_tool_or_order': 1, 'false_tool_call_on_refusal': 5}`
 
-### Representative improvements (base fail → Model 2 pass)
+### Representative improvements (base fail → Orchestrator-4B pass)
 
 - `test_0037` (['single_step', 'unseen_domain']): base failure `wrong_arguments`
 - `test_0050` (['multi_step', 'unseen_domain']): base failure `wrong_arguments`
@@ -120,25 +120,25 @@ Primary endpoint: `strict_task_pass` (parse + schema + exact tool sequence + exa
 - `test_0068` (['multi_step', 'unseen_domain']): base failure `parse_failure`
 - `test_0069` (['multi_step', 'unseen_domain']): base failure `parse_failure`
 
-### Representative regressions (base pass → Model 2 fail)
+### Representative regressions (base pass → Orchestrator-4B fail)
 
-- `test_0065` (['multi_step', 'unseen_domain']): Model 2 failure `wrong_tool_or_order`
-- `test_0135` (['single_step', 'unseen_domain']): Model 2 failure `wrong_arguments`
-- `test_0170` (['refusal_or_missing_arg', 'unseen_domain']): Model 2 failure `false_tool_call_on_refusal`
-- `test_0174` (['refusal_or_missing_arg', 'unseen_domain']): Model 2 failure `false_tool_call_on_refusal`
-- `test_0176` (['refusal_or_missing_arg', 'unseen_domain']): Model 2 failure `false_tool_call_on_refusal`
+- `test_0065` (['multi_step', 'unseen_domain']): Orchestrator-4B failure `wrong_tool_or_order`
+- `test_0135` (['single_step', 'unseen_domain']): Orchestrator-4B failure `wrong_arguments`
+- `test_0170` (['refusal_or_missing_arg', 'unseen_domain']): Orchestrator-4B failure `false_tool_call_on_refusal`
+- `test_0174` (['refusal_or_missing_arg', 'unseen_domain']): Orchestrator-4B failure `false_tool_call_on_refusal`
+- `test_0176` (['refusal_or_missing_arg', 'unseen_domain']): Orchestrator-4B failure `false_tool_call_on_refusal`
 
 ### Persistent failures (both fail)
 
-- `test_0017` (['single_step', 'unseen_domain']): base `wrong_arguments`, Model 2 `wrong_arguments`
-- `test_0019` (['single_step', 'unseen_domain']): base `wrong_arguments`, Model 2 `wrong_arguments`
-- `test_0021` (['single_step', 'unseen_domain']): base `wrong_arguments`, Model 2 `wrong_arguments`
-- `test_0029` (['single_step', 'unseen_domain']): base `wrong_arguments`, Model 2 `wrong_arguments`
-- `test_0054` (['multi_step', 'unseen_domain']): base `wrong_arguments`, Model 2 `wrong_arguments`
+- `test_0017` (['single_step', 'unseen_domain']): base `wrong_arguments`, Orchestrator-4B `wrong_arguments`
+- `test_0019` (['single_step', 'unseen_domain']): base `wrong_arguments`, Orchestrator-4B `wrong_arguments`
+- `test_0021` (['single_step', 'unseen_domain']): base `wrong_arguments`, Orchestrator-4B `wrong_arguments`
+- `test_0029` (['single_step', 'unseen_domain']): base `wrong_arguments`, Orchestrator-4B `wrong_arguments`
+- `test_0054` (['multi_step', 'unseen_domain']): base `wrong_arguments`, Orchestrator-4B `wrong_arguments`
 
 ## 9. Limitations
 
-- Training budget for the evaluated adapter is only **20 optimizer steps** (smoke); results do not represent a fully converged Model 2.
+- Training budget for the evaluated adapter is only **20 optimizer steps** (smoke); results do not represent a fully converged Orchestrator-4B.
 - No live tool backends: `successful_tool_execution` is schema-contract execution only.
 - Exact target-string overlaps exist for generic refusal templates; queries and tool names remain disjoint, but refusal wording may still be partially memorized.
 - Base Hub revision was **not pinned** in `adapter_config.json` (`revision: null`); local `refs/main` is reported as observed cache state.
