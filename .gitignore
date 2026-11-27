@@ -1,0 +1,70 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
+.venv/
+.venv-*/
+venv/
+ENV/
+env/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Testing / coverage / caches
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+.cache/
+hf_cache/
+huggingface/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ML artifacts / large checkpoints
+outputs/
+checkpoints/
+adapters/
+lora_out/
+runs/
+wandb/
+mlruns/
+offload/
+tmp/
+temp/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+*.gguf
+*.ckpt
+*.arrow
+*.parquet
+
+# Logs
+*.log
+
+# Keep frozen eval artifacts and project sources tracked:
+# data/test_frozen.jsonl
+# data/test_frozen.sha256
+# scripts/
+# configs/
+# docs/
+# README.md
