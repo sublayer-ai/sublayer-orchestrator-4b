@@ -1,6 +1,6 @@
 # Orchestrator-4B — Controlled Evaluation Report
 
-_Generated: 2026-11-27 20:55:30 UTC_
+_Written: 2026-11-27 20:55:30 UTC_
 
 ## 1. Abstract and research objective
 
